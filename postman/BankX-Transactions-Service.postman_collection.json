@@ -9,10 +9,8 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-Id", "value": "bootcamp-demo" }
         ],
         "body": {
           "mode": "raw",
@@ -26,10 +24,8 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-Id", "value": "bootcamp-demo" }
         ],
         "body": {
           "mode": "raw",
@@ -43,10 +39,8 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-Id", "value": "bootcamp-demo" }
         ],
         "body": {
           "mode": "raw",
@@ -59,6 +53,9 @@
       "name": "Listar Transacciones por Cuenta",
       "request": {
         "method": "GET",
+        "header": [
+          { "key": "X-Correlation-Id", "value": "bootcamp-demo" }
+        ],
         "url": "http://localhost:8084/api/transactions?accountNumber=001-0001"
       }
     },
@@ -67,10 +64,8 @@
       "request": {
         "method": "GET",
         "header": [
-          {
-            "key": "Accept",
-            "value": "text/event-stream"
-          }
+          { "key": "Accept", "value": "text/event-stream" },
+          { "key": "X-Correlation-Id", "value": "bootcamp-demo" }
         ],
         "url": "http://localhost:8084/api/stream/transactions"
       }
@@ -80,16 +75,49 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-Id", "value": "bootcamp-demo" }
         ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"accountNumber\": \"001-9999\",\n  \"type\": \"DEBIT\",\n  \"amount\": 10\n}"
         },
         "url": "http://localhost:8084/api/transactions"
+      }
+    },
+    {
+      "name": "Mock risk allow",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/mock/risk/allow?currency=PEN&type=DEBIT&amount=100&fail=false&delayMs=0"
+      }
+    },
+    {
+      "name": "Mock risk reject",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/mock/risk/allow?currency=PEN&type=DEBIT&amount=1300&fail=false&delayMs=0"
+      }
+    },
+    {
+      "name": "Mock risk fail fallback",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/mock/risk/allow?currency=PEN&type=DEBIT&amount=100&fail=true&delayMs=0"
+      }
+    },
+    {
+      "name": "Actuator health",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/actuator/health"
+      }
+    },
+    {
+      "name": "Actuator metrics",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/actuator/metrics"
       }
     }
   ]

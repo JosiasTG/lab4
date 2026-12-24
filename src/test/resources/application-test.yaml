@@ -7,3 +7,18 @@ bankx:
   h2:
     console:
       enabled: false
+  risk:
+    base-url: http://127.0.0.1:1
+    fail: false
+    delay-ms: 0
+
+resilience4j:
+  retry:
+    instances:
+      riskClient:
+        maxAttempts: 1
+        waitDuration: 10ms
+  timelimiter:
+    instances:
+      riskClient:
+        timeoutDuration: 300ms

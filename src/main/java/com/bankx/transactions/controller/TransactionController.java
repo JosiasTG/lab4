@@ -18,24 +18,42 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+/** Reactive HTTP API for transactions. */
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
 public class TransactionController {
-    private final TransactionService service;
+  private final TransactionService service;
 
-    @PostMapping("/transactions")
-    public Mono<ResponseEntity<Transaction>> create(@Valid @RequestBody CreateTxRequest req) {
-        return service.create(req).map(t -> ResponseEntity.status(HttpStatus.CREATED).body(t));
-    }
+  /**
+   * Creates a transaction.
+   *
+   * @param req validated request
+   * @return created transaction
+   */
+  @PostMapping("/transactions")
+  public Mono<ResponseEntity<Transaction>> create(@Valid @RequestBody CreateTxRequest req) {
+    return service.create(req).map(tx -> ResponseEntity.status(HttpStatus.CREATED).body(tx));
+  }
 
-    @GetMapping("/transactions")
-    public Flux<Transaction> list(@RequestParam String accountNumber) {
-        return service.byAccount(accountNumber);
-    }
+  /**
+   * Lists transactions for an account.
+   *
+   * @param accountNumber business account number
+   * @return matching movements
+   */
+  @GetMapping("/transactions")
+  public Flux<Transaction> list(@RequestParam String accountNumber) {
+    return service.byAccount(accountNumber);
+  }
 
-    @GetMapping(value = "/stream/transactions", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<ServerSentEvent<Transaction>> stream() {
-        return service.stream();
-    }
+  /**
+   * Opens the SSE stream of transactions.
+   *
+   * @return live transaction events
+   */
+  @GetMapping(value = "/stream/transactions", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  public Flux<ServerSentEvent<Transaction>> stream() {
+    return service.stream();
+  }
 }

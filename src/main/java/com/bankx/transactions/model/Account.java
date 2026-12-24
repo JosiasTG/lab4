@@ -1,23 +1,24 @@
 package com.bankx.transactions.model;
-import lombok.Data;
+
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.math.BigDecimal;
-
+/** Mongo document for a bank account. */
 @Document("accounts")
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Account {
-    @Id
-    private String id;
-    private String number;
-    private String holderName;
-    private String currency;
-    private BigDecimal balance;
+  @Id
+  private String id;
+  private String number;
+  private String holderName;
+  private String currency;
+  private BigDecimal balance;
 }

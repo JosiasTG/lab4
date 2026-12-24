@@ -1,5 +1,6 @@
 package com.bankx.transactions.exception;
 
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -11,35 +12,70 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.server.ServerWebInputException;
 import reactor.core.publisher.Mono;
 
-import java.util.Map;
-
+/** Maps exceptions to a consistent JSON error body. */
 @RestControllerAdvice
 public class GlobalErrorHandler {
-    private static final Logger log = LoggerFactory.getLogger(GlobalErrorHandler.class);
-    @ExceptionHandler(BusinessException.class)
-    public Mono<ResponseEntity<Map<String, Object>>> handleBiz(BusinessException ex) {
-        return Mono.just(ResponseEntity.badRequest().body(Map.of("error", ex.getMessage())));
-    }
+  private static final Logger LOG = LoggerFactory.getLogger(GlobalErrorHandler.class);
+  private static final String ERROR_KEY = "error";
 
-    @ExceptionHandler(WebExchangeBindException.class)
-    public Mono<ResponseEntity<Map<String, Object>>> handleValidation(WebExchangeBindException ex) {
-        return Mono.just(ResponseEntity.badRequest().body(Map.of("error", "invalid_request")));
-    }
+  /**
+   * Handles business errors.
+   *
+   * @param ex business exception
+   * @return 400 response
+   */
+  @ExceptionHandler(BusinessException.class)
+  public Mono<ResponseEntity<Map<String, Object>>> handleBiz(BusinessException ex) {
+    LOG.debug("Business error {}", ex.getMessage());
+    return Mono.just(ResponseEntity.badRequest().body(Map.of(ERROR_KEY, ex.getMessage())));
+  }
 
-    @ExceptionHandler(ServerWebInputException.class)
-    public Mono<ResponseEntity<Map<String, Object>>> handleBadInput(ServerWebInputException ex) {
-        return Mono.just(ResponseEntity.badRequest().body(Map.of("error", "invalid_request")));
-    }
+  /**
+   * Handles bean validation errors.
+   *
+   * @param ex validation exception
+   * @return 400 response
+   */
+  @ExceptionHandler(WebExchangeBindException.class)
+  public Mono<ResponseEntity<Map<String, Object>>> handleValidation(WebExchangeBindException ex) {
+    LOG.debug("Validation error {}", ex.getReason());
+    return Mono.just(ResponseEntity.badRequest().body(Map.of(ERROR_KEY, "invalid_request")));
+  }
 
-    @ExceptionHandler(ResponseStatusException.class)
-    public Mono<ResponseEntity<Map<String, Object>>> handleStatus(ResponseStatusException ex) {
-        String error = ex.getReason() != null ? ex.getReason() : "request_failed";
-        return Mono.just(ResponseEntity.status(ex.getStatusCode()).body(Map.of("error", error)));
-    }
+  /**
+   * Handles malformed input.
+   *
+   * @param ex input exception
+   * @return 400 response
+   */
+  @ExceptionHandler(ServerWebInputException.class)
+  public Mono<ResponseEntity<Map<String, Object>>> handleBadInput(ServerWebInputException ex) {
+    LOG.debug("Bad input {}", ex.getReason());
+    return Mono.just(ResponseEntity.badRequest().body(Map.of(ERROR_KEY, "invalid_request")));
+  }
 
-    @ExceptionHandler(Exception.class)
-    public Mono<ResponseEntity<Map<String, Object>>> handleGen(Exception ex) {
-        log.error("Unhandled error", ex);
-        return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "internal_error")));
-    }
+  /**
+   * Handles status exceptions.
+   *
+   * @param ex status exception
+   * @return response with the original status
+   */
+  @ExceptionHandler(ResponseStatusException.class)
+  public Mono<ResponseEntity<Map<String, Object>>> handleStatus(ResponseStatusException ex) {
+    String error = ex.getReason() != null ? ex.getReason() : "request_failed";
+    return Mono.just(ResponseEntity.status(ex.getStatusCode()).body(Map.of(ERROR_KEY, error)));
+  }
+
+  /**
+   * Handles unexpected errors.
+   *
+   * @param ex unexpected exception
+   * @return 500 response
+   */
+  @ExceptionHandler(Exception.class)
+  public Mono<ResponseEntity<Map<String, Object>>> handleGen(Exception ex) {
+    LOG.error("Unhandled error", ex);
+    return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body(Map.of(ERROR_KEY, "internal_error")));
+  }
 }
