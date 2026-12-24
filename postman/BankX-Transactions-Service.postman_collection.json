@@ -1,0 +1,96 @@
+{
+  "info": {
+    "name": "BankX - Transactions Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Crear Transaccion OK",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountNumber\": \"001-0001\",\n  \"type\": \"DEBIT\",\n  \"amount\": 100\n}"
+        },
+        "url": "http://localhost:8084/api/transactions"
+      }
+    },
+    {
+      "name": "Crear Transaccion rechazo por riesgo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountNumber\": \"001-0001\",\n  \"type\": \"DEBIT\",\n  \"amount\": 2000\n}"
+        },
+        "url": "http://localhost:8084/api/transactions"
+      }
+    },
+    {
+      "name": "Crear Transaccion fondos insuficientes",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountNumber\": \"001-0002\",\n  \"type\": \"DEBIT\",\n  \"amount\": 900\n}"
+        },
+        "url": "http://localhost:8084/api/transactions"
+      }
+    },
+    {
+      "name": "Listar Transacciones por Cuenta",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8084/api/transactions?accountNumber=001-0001"
+      }
+    },
+    {
+      "name": "Stream de Transacciones SSE",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/event-stream"
+          }
+        ],
+        "url": "http://localhost:8084/api/stream/transactions"
+      }
+    },
+    {
+      "name": "Cuenta no encontrada",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountNumber\": \"001-9999\",\n  \"type\": \"DEBIT\",\n  \"amount\": 10\n}"
+        },
+        "url": "http://localhost:8084/api/transactions"
+      }
+    }
+  ]
+}
